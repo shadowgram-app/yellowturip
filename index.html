@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>튤립그램 — 나만의 색을 찾아요</title>
+<meta name="description" content="씨앗은 이미 색깔을 갖고 태어났다. 나는 어떤 색의 튤립일까?">
+<style>
+:root {
+  --yellow:#FFD700; --orange:#FF6B35; --red:#E8002D;
+  --pink:#FF85A1; --purple:#6B3FA0; --ivory:#F5F0E8;
+  --white-t:#F8F8F8; --black-t:#1C1C1E;
+  --bg:#080808; --surface:#111; --border:#1e1e1e;
+  --text:#fff; --muted:#888; --dim:#333;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(8,8,8,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:56px;}
+.nav-logo{font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px;}
+.nav-logo span{color:var(--yellow);}
+.nav-links{display:flex;gap:24px;}
+.nav-links a{font-size:0.75rem;color:var(--muted);font-weight:600;text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--text);}
+.nav-beta{font-size:0.62rem;font-weight:900;letter-spacing:2px;background:var(--yellow);color:#000;padding:4px 12px;border-radius:20px;}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;padding-top:56px;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ── SCREEN 1: HERO ── */
+#s-hero{align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(255,215,0,0.07) 0%,transparent 70%);}
+.hero-wrap{max-width:640px;padding:40px 24px;}
+.hero-tag{display:inline-block;font-size:0.65rem;font-weight:900;letter-spacing:3px;color:var(--yellow);border:1px solid rgba(255,215,0,0.3);padding:4px 14px;border-radius:20px;margin-bottom:28px;}
+.hero-h1{font-size:3rem;font-weight:900;line-height:1.2;margin-bottom:20px;}
+.hero-h1 em{color:var(--yellow);font-style:normal;}
+.hero-desc{font-size:0.95rem;color:var(--muted);line-height:1.85;margin-bottom:40px;}
+.hero-orbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:40px;}
+.orb{border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(255,255,255,0.07);transition:transform .2s;}
+.orb:hover{transform:scale(1.08);}
+.orb .oi{font-size:1.3rem;}
+.orb .on{font-size:0.55rem;font-weight:800;letter-spacing:.5px;}
+.btn-start{display:inline-flex;align-items:center;gap:10px;background:var(--yellow);color:#000;font-size:1rem;font-weight:900;padding:16px 36px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;transition:opacity .2s;letter-spacing:-.3px;}
+.btn-start:hover{opacity:.88;}
+.hero-sub{margin-top:20px;font-size:0.75rem;color:var(--dim);}
+
+/* ── SCREEN 2: CONCEPT ── */
+#s-concept{justify-content:center;align-items:center;
+  background:var(--surface);}
+.concept-wrap{max-width:860px;width:100%;padding:60px 24px;}
+.sec-tag{font-size:0.62rem;font-weight:900;letter-spacing:3px;color:var(--yellow);margin-bottom:16px;}
+.sec-title{font-size:2rem;font-weight:900;line-height:1.3;margin-bottom:12px;}
+.sec-sub{font-size:0.9rem;color:var(--muted);line-height:1.8;margin-bottom:48px;}
+.fusion-row{display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:center;margin-bottom:24px;}
+.fusion-card{background:#0e0e0e;border:1px solid var(--border);border-radius:18px;padding:28px;text-align:center;}
+.fusion-card .fc-icon{font-size:2.2rem;margin-bottom:12px;}
+.fusion-card h3{font-size:0.95rem;font-weight:900;margin-bottom:8px;}
+.fusion-card p{font-size:0.78rem;color:var(--muted);line-height:1.65;}
+.fusion-x{font-size:2rem;color:var(--yellow);text-align:center;padding:0 20px;}
+.fusion-result{background:linear-gradient(135deg,rgba(255,215,0,.07),rgba(107,63,160,.08));border:1px solid rgba(255,215,0,.25);border-radius:18px;padding:28px;text-align:center;margin-bottom:48px;}
+.fusion-result h3{font-size:1.05rem;font-weight:900;color:var(--yellow);margin-bottom:8px;}
+.fusion-result p{font-size:0.82rem;color:var(--muted);line-height:1.7;}
+.flow-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.flow-mini-item{background:#0e0e0e;border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;}
+.fm-step{font-size:0.58rem;font-weight:900;letter-spacing:2px;margin-bottom:8px;}
+.fm-icon{font-size:1.5rem;margin-bottom:6px;}
+.fm-title{font-size:0.82rem;font-weight:800;margin-bottom:4px;}
+.fm-desc{font-size:0.7rem;color:var(--muted);line-height:1.5;}
+.flow-mini-item.free .fm-step{color:var(--yellow);}
+.flow-mini-item.paid .fm-step{color:var(--orange);}
+.flow-mini-item.comm .fm-step{color:var(--purple);}
+.btn-next{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:#000;font-size:0.88rem;font-weight:900;padding:14px 28px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;margin-top:40px;transition:opacity .2s;}
+.btn-next:hover{opacity:.88;}
+.btn-sec{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--muted);font-size:0.82rem;font-weight:700;padding:14px 20px;border-radius:12px;border:1px solid var(--border);cursor:pointer;font-family:inherit;margin-top:40px;margin-left:10px;transition:border-color .2s,color .2s;}
+.btn-sec:hover{border-color:var(--muted);color:var(--text);}
+
+/* ── SCREEN 3: 진단 ── */
+#s-quiz{justify-content:center;align-items:center;}
+.quiz-wrap{max-width:600px;width:100%;padding:40px 24px;}
+.quiz-header{text-align:center;margin-bottom:36px;}
+.quiz-header h2{font-size:1.4rem;font-weight:900;margin-bottom:8px;}
+.quiz-header p{font-size:0.8rem;color:var(--muted);}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:8px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--yellow);border-radius:2px;transition:width .4s ease;}
+.progress-label{font-size:0.7rem;color:var(--muted);text-align:right;margin-bottom:32px;}
+.q-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;}
+.q-situation{font-size:0.72rem;font-weight:800;letter-spacing:1px;color:var(--muted);margin-bottom:10px;}
+.q-text{font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:24px;}
+.q-options{display:flex;flex-direction:column;gap:10px;}
+.q-opt{background:#0e0e0e;border:1.5px solid var(--border);border-radius:12px;padding:14px 18px;font-size:0.83rem;color:#ccc;cursor:pointer;transition:border-color .2s,background .2s,color .2s;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;width:100%;}
+.q-opt:hover{border-color:rgba(255,215,0,.5);color:var(--text);}
+.q-opt.selected{border-color:var(--yellow);background:rgba(255,215,0,.07);color:var(--text);}
+.q-opt .opt-circle{width:20px;height:20px;border-radius:50%;border:2px solid var(--dim);flex-shrink:0;transition:border-color .2s,background .2s;display:flex;align-items:center;justify-content:center;}
+.q-opt.selected .opt-circle{border-color:var(--yellow);background:var(--yellow);}
+.q-opt.selected .opt-circle::after{content:'✓';font-size:0.6rem;color:#000;font-weight:900;}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;}
+.btn-prev{background:transparent;border:1px solid var(--border);color:var(--muted);font-size:0.8rem;font-weight:700;padding:10px 18px;border-radius:10px;cursor:pointer;font-family:inherit;transition:all .2s;}
+.btn-prev:hover{border-color:var(--muted);color:var(--text);}
+.btn-next-q{background:var(--yellow);color:#000;font-size:0.85rem;font-weight:900;padding:12px 24px;border-radius:10px;border:none;cursor:pointer;font-family:inherit;transition:opacity .2s;opacity:.4;pointer-events:none;}
+.btn-next-q.ready{opacity:1;pointer-events:auto;}
+.btn-next-q.ready:hover{opacity:.88;}
+
+/* ── SCREEN 4: 결과 ── */
+#s-result{justify-content:center;align-items:center;}
+.result-wrap{max-width:600px;width:100%;padding:40px 24px;}
+.result-card{border-radius:24px;overflow:hidden;margin-bottom:20px;}
+.rc-top{padding:36px 32px;display:flex;align-items:center;gap:20px;}
+.rc-top .rt-icon{font-size:3.5rem;}
+.rc-top .rt-info{}
+.rc-top .rt-label{font-size:0.65rem;font-weight:900;letter-spacing:2px;opacity:.7;margin-bottom:4px;}
+.rc-top .rt-name{font-size:1.6rem;font-weight:900;line-height:1.1;}
+.rc-top .rt-sub{font-size:0.8rem;opacity:.75;margin-top:4px;}
+.rc-body{background:#0e0e0e;padding:24px 28px;}
+.ls-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.ls-box{background:#181818;border-radius:12px;padding:14px;}
+.ls-label{font-size:0.62rem;font-weight:900;letter-spacing:1px;margin-bottom:6px;}
+.ls-text{font-size:0.76rem;color:#ccc;line-height:1.55;}
+.declaration{background:#111;border-radius:10px;padding:14px 16px;font-size:0.85rem;color:#ddd;line-height:1.65;font-style:italic;border-left:3px solid;}
+.result-actions{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.btn-share-kakao{display:flex;align-items:center;justify-content:center;gap:10px;background:#FEE500;color:#000;font-size:0.88rem;font-weight:900;padding:15px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;transition:opacity .2s;width:100%;}
+.btn-share-kakao:hover{opacity:.88;}
+.btn-share-link{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:0.85rem;font-weight:700;padding:14px;border-radius:12px;cursor:pointer;font-family:inherit;transition:border-color .2s;width:100%;}
+.btn-share-link:hover{border-color:var(--muted);}
+.btn-retry{display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid var(--border);color:var(--muted);font-size:0.78rem;font-weight:600;padding:12px;border-radius:12px;cursor:pointer;font-family:inherit;width:100%;}
+.upsell-banner{background:linear-gradient(135deg,rgba(255,107,53,.1),rgba(232,0,45,.07));border:1px solid rgba(255,107,53,.3);border-radius:16px;padding:24px;text-align:center;}
+.upsell-banner .ub-tag{font-size:0.62rem;font-weight:900;letter-spacing:2px;color:var(--orange);margin-bottom:10px;}
+.upsell-banner h3{font-size:1rem;font-weight:900;margin-bottom:8px;}
+.upsell-banner p{font-size:0.78rem;color:var(--muted);line-height:1.65;margin-bottom:16px;}
+.btn-upsell{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#fff;font-size:0.85rem;font-weight:900;padding:12px 24px;border-radius:10px;border:none;cursor:pointer;font-family:inherit;transition:opacity .2s;}
+.btn-upsell:hover{opacity:.88;}
+
+/* ── SCREEN 5: 부모 공유 뷰 ── */
+#s-parent{justify-content:center;align-items:center;}
+.parent-wrap{max-width:600px;width:100%;padding:40px 24px;}
+.parent-intro{text-align:center;margin-bottom:32px;}
+.parent-intro .pi-tag{font-size:0.65rem;font-weight:900;letter-spacing:2px;color:var(--yellow);border:1px solid rgba(255,215,0,.3);padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:16px;}
+.parent-intro h2{font-size:1.5rem;font-weight:900;line-height:1.3;margin-bottom:10px;}
+.parent-intro p{font-size:0.85rem;color:var(--muted);line-height:1.8;}
+.child-summary{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-bottom:20px;}
+.cs-top{padding:24px 28px;display:flex;align-items:center;gap:16px;}
+.cs-icon{font-size:2.5rem;}
+.cs-info h3{font-size:1.1rem;font-weight:900;}
+.cs-info p{font-size:0.78rem;opacity:.7;margin-top:3px;}
+.cs-body{padding:0 28px 24px;}
+.cs-preview{background:#0e0e0e;border-radius:12px;padding:18px;margin-bottom:16px;}
+.cs-preview .cp-label{font-size:0.65rem;font-weight:900;letter-spacing:1px;color:var(--muted);margin-bottom:10px;}
+.cs-preview p{font-size:0.8rem;color:#ccc;line-height:1.6;}
+.cs-blur{filter:blur(4px);pointer-events:none;opacity:.5;}
+.unlock-box{background:linear-gradient(135deg,rgba(255,215,0,.08),rgba(107,63,160,.08));border:1px solid rgba(255,215,0,.25);border-radius:16px;padding:24px;text-align:center;margin-bottom:20px;}
+.unlock-box .ub-icon{font-size:2rem;margin-bottom:10px;}
+.unlock-box h3{font-size:1rem;font-weight:900;margin-bottom:8px;}
+.unlock-box p{font-size:0.8rem;color:var(--muted);line-height:1.65;margin-bottom:18px;}
+.report-includes{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;text-align:left;}
+.ri-item{display:flex;align-items:center;gap:10px;font-size:0.78rem;color:#ccc;}
+.ri-item .ri-check{color:var(--yellow);font-weight:900;font-size:0.85rem;}
+.btn-report{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--yellow);color:#000;font-size:0.9rem;font-weight:900;padding:16px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;width:100%;transition:opacity .2s;margin-bottom:10px;}
+.btn-report:hover{opacity:.88;}
+.btn-community{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(107,63,160,.15);border:1px solid rgba(107,63,160,.4);color:#9B6FD0;font-size:0.85rem;font-weight:800;padding:14px;border-radius:12px;border:1px solid;cursor:pointer;font-family:inherit;width:100%;transition:opacity .2s;}
+.btn-community:hover{opacity:.8;}
+
+/* ── SCREEN 6: 커뮤니티 ── */
+#s-community{justify-content:center;align-items:center;}
+.comm-wrap{max-width:860px;width:100%;padding:60px 24px;}
+.rooms-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:40px;margin-bottom:40px;}
+.room-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;border-left:3px solid;transition:transform .2s;}
+.room-card:hover{transform:translateY(-3px);}
+.room-card .rc-icon{font-size:1.5rem;margin-bottom:8px;}
+.room-card .rc-name{font-size:0.8rem;font-weight:900;margin-bottom:4px;}
+.room-card .rc-q{font-size:0.68rem;color:var(--muted);line-height:1.45;font-style:italic;}
+.comm-features{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.cf-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;display:flex;gap:14px;align-items:flex-start;}
+.cf-icon{font-size:1.3rem;flex-shrink:0;}
+.cf-text h4{font-size:0.85rem;font-weight:800;margin-bottom:4px;}
+.cf-text p{font-size:0.75rem;color:var(--muted);line-height:1.55;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;align-items:center;justify-content:center;padding:24px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:#111;border:1px solid var(--border);border-radius:24px;padding:36px;max-width:420px;width:100%;text-align:center;}
+.modal-icon{font-size:3rem;margin-bottom:16px;}
+.modal-box h3{font-size:1.2rem;font-weight:900;margin-bottom:10px;}
+.modal-box p{font-size:0.82rem;color:var(--muted);line-height:1.7;margin-bottom:24px;}
+.modal-share-url{background:#0e0e0e;border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:0.78rem;color:#aaa;word-break:break-all;margin-bottom:16px;text-align:left;}
+.btn-copy{width:100%;background:var(--yellow);color:#000;font-size:0.88rem;font-weight:900;padding:14px;border-radius:10px;border:none;cursor:pointer;font-family:inherit;margin-bottom:10px;}
+.btn-modal-close{width:100%;background:transparent;border:1px solid var(--border);color:var(--muted);font-size:0.8rem;font-weight:600;padding:12px;border-radius:10px;cursor:pointer;font-family:inherit;}
+
+/* TOAST */
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:#222;border:1px solid var(--border);color:#fff;font-size:0.82rem;font-weight:700;padding:12px 24px;border-radius:30px;z-index:400;opacity:0;transition:all .3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .hero-h1{font-size:2.2rem;}
+  .hero-orbs{grid-template-columns:repeat(4,1fr);}
+  .fusion-row{grid-template-columns:1fr;gap:12px;}
+  .fusion-x{padding:4px 0;}
+  .flow-mini{grid-template-columns:1fr 1fr;}
+  .rooms-grid{grid-template-columns:1fr 1fr;}
+  .comm-features{grid-template-columns:1fr;}
+  .ls-grid{grid-template-columns:1fr;}
+  nav{padding:0 16px;}
+  .nav-links{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🌷 <span>튤립그램</span></div>
+  <div class="nav-links">
+    <a href="#" onclick="goScreen('s-hero')">홈</a>
+    <a href="#" onclick="goScreen('s-concept')">소개</a>
+    <a href="#" onclick="goScreen('s-quiz')">진단하기</a>
+    <a href="#" onclick="goScreen('s-community')">커뮤니티</a>
+  </div>
+  <div class="nav-beta">BETA</div>
+</nav>
+
+<!-- ① HERO -->
+<div id="s-hero" class="screen active">
+  <div class="hero-wrap">
+    <div class="hero-tag">TULIPGRAM · 나만의 색을 찾는 여정</div>
+    <h1 class="hero-h1">씨앗은 이미<br><em>색깔</em>을 갖고<br>태어났다</h1>
+    <p class="hero-desc">어떤 색도 더 좋거나 나쁘지 않아.<br>다만 각자의 빛과 그림자가 다를 뿐이야.<br>나는 어떤 색의 튤립일까?</p>
+    <div class="hero-orbs">
+      <div class="orb" style="background:rgba(245,240,232,.08)"><span class="oi">🌿</span><span class="on" style="color:#F5F0E8">아이보리</span></div>
+      <div class="orb" style="background:rgba(255,215,0,.12);border-color:rgba(255,215,0,.3)"><span class="oi">✨</span><span class="on" style="color:#FFD700">노랑 ★</span></div>
+      <div class="orb" style="background:rgba(255,107,53,.1)"><span class="oi">🎯</span><span class="on" style="color:#FF6B35">주황</span></div>
+      <div class="orb" style="background:rgba(107,63,160,.12)"><span class="oi">🔭</span><span class="on" style="color:#9B6FD0">보라</span></div>
+      <div class="orb" style="background:rgba(248,248,248,.05)"><span class="oi">🔬</span><span class="on" style="color:#E8E8E8">흰색</span></div>
+      <div class="orb" style="background:rgba(255,133,161,.1)"><span class="oi">🕊️</span><span class="on" style="color:#FF85A1">핑크</span></div>
+      <div class="orb" style="background:rgba(232,0,45,.1)"><span class="oi">⚡</span><span class="on" style="color:#E8002D">빨강</span></div>
+      <div class="orb" style="background:rgba(28,28,30,.8);border-color:#333"><span class="oi">🖤</span><span class="on" style="color:#888">검정</span></div>
+    </div>
+    <button class="btn-start" onclick="goScreen('s-concept')">내 색 찾아보기 →</button>
+    <p class="hero-sub">무료 · 12문항 · 3분</p>
+  </div>
+</div>
+
+<!-- ② CONCEPT -->
+<div id="s-concept" class="screen">
+  <div class="concept-wrap">
+    <div class="sec-tag">TULIPGRAM 소개</div>
+    <h2 class="sec-title">두 프레임이 만나<br>하나의 언어가 됩니다</h2>
+    <p class="sec-sub">이혜린 저자의 노란 튤립 철학 × 쉐도우그램 8유형 — 같은 진실을 다른 언어로 말하고 있었습니다.</p>
+
+    <div class="fusion-row">
+      <div class="fusion-card">
+        <div class="fc-icon">🌷</div>
+        <h3>노란 튤립 철학</h3>
+        <p>다름은 결핍이 아니다.<br>내 색으로 피어나는 것이<br>가장 아름다운 삶이다.</p>
+      </div>
+      <div class="fusion-x">×</div>
+      <div class="fusion-card">
+        <div class="fc-icon">🌑</div>
+        <h3>쉐도우그램 8유형</h3>
+        <p>강점(빛)이 과잉될 때<br>그림자가 된다.<br>균형이 성장의 방향이다.</p>
+      </div>
+    </div>
+    <div class="fusion-result">
+      <h3>🌷 TULIPGRAM — 내 색 = 내 빛 = 내 주기능</h3>
+      <p>"빨간 튤립이 되려는 압박 = 그림자의 기원 / 내 색으로 피어나기 = 개성화"<br>씨앗일 때는 다 똑같아 보인다. 그러나 씨앗 안에는 이미 색깔이 있다.</p>
+    </div>
+
+    <div class="flow-mini">
+      <div class="flow-mini-item free">
+        <div class="fm-step">STEP 01 · FREE</div>
+        <div class="fm-icon">🌱</div>
+        <div class="fm-title">씨앗 진단</div>
+        <div class="fm-desc">학생이 무료로 내 색을 찾는 12문항 진단</div>
+      </div>
+      <div class="flow-mini-item free">
+        <div class="fm-step">STEP 02 · FREE</div>
+        <div class="fm-icon">📤</div>
+        <div class="fm-title">부모에게 공유</div>
+        <div class="fm-desc">결과 카드를 카카오·링크로 부모에게 전송</div>
+      </div>
+      <div class="flow-mini-item paid">
+        <div class="fm-step">STEP 03 · PAID</div>
+        <div class="fm-icon">📄</div>
+        <div class="fm-title">부모 유료 리포트</div>
+        <div class="fm-desc">이 색의 자녀를 키우는 맞춤 양육 가이드</div>
+      </div>
+      <div class="flow-mini-item comm">
+        <div class="fm-step">STEP 04 · COMMUNITY</div>
+        <div class="fm-icon">🏠</div>
+        <div class="fm-title">색깔 커뮤니티</div>
+        <div class="fm-desc">같은 씨앗을 키우는 부모들의 꽃밭</div>
+      </div>
+    </div>
+
+    <div>
+      <button class="btn-next" onclick="startQuiz()">진단 시작하기 →</button>
+      <button class="btn-sec" onclick="goScreen('s-community')">커뮤니티 보기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ③ 진단 -->
+<div id="s-quiz" class="screen">
+  <div class="quiz-wrap">
+    <div class="quiz-header">
+      <h2>나는 어떤 색의 튤립일까? 🌱</h2>
+      <p>어떤 정답도 없어. 가장 나다운 것을 골라봐.</p>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:8%"></div></div>
+    <div class="progress-label" id="progress-label">1 / 12</div>
+    <div class="q-card">
+      <div class="q-situation" id="q-situation"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-options" id="q-options"></div>
+    </div>
+    <div class="quiz-nav">
+      <button class="btn-prev" id="btn-prev" onclick="prevQ()">← 이전</button>
+      <button class="btn-next-q" id="btn-next-q" onclick="nextQ()">다음 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ④ 결과 -->
+<div id="s-result" class="screen">
+  <div class="result-wrap">
+    <div class="result-card" id="result-card">
+      <div class="rc-top" id="result-top">
+        <div class="rt-icon" id="result-icon"></div>
+        <div class="rt-info">
+          <div class="rt-label">나의 튤립 색</div>
+          <div class="rt-name" id="result-name"></div>
+          <div class="rt-sub" id="result-type-name"></div>
+        </div>
+      </div>
+      <div class="rc-body">
+        <div class="ls-grid">
+          <div class="ls-box">
+            <div class="ls-label" style="color:var(--yellow)">✦ 나의 빛</div>
+            <div class="ls-text" id="result-light"></div>
+          </div>
+          <div class="ls-box">
+            <div class="ls-label" style="color:var(--muted)">⚠ 가끔 오는 그림자</div>
+            <div class="ls-text" id="result-shadow"></div>
+          </div>
+        </div>
+        <div class="declaration" id="result-declaration"></div>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn-share-kakao" onclick="shareKakao()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#000"><path d="M12 3C6.48 3 2 6.48 2 11c0 2.88 1.58 5.42 4 7L5 21l3.5-2.1C9.6 19.3 10.78 19.5 12 19.5c5.52 0 10-3.47 10-8.5S17.52 3 12 3z"/></svg>
+        카카오로 부모님께 공유하기
+      </button>
+      <button class="btn-share-link" onclick="shareLink()">
+        🔗 링크 복사해서 공유하기
+      </button>
+      <button class="btn-retry" onclick="startQuiz()">🔄 다시 해보기</button>
+    </div>
+
+    <div class="upsell-banner">
+      <div class="ub-tag">부모님께 전달하면</div>
+      <h3>📋 이 씨앗을 키우는<br>맞춤 양육 리포트가 있어요</h3>
+      <p>내 색의 빛을 키우고, 그림자를 이해하는<br>이혜린 저자 × 쉐도우그램 기반 부모 가이드.</p>
+      <button class="btn-upsell" onclick="goScreen('s-parent')">부모님 리포트 보기 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ⑤ 부모 공유 뷰 -->
+<div id="s-parent" class="screen">
+  <div class="parent-wrap">
+    <div class="parent-intro">
+      <div class="pi-tag">부모님께</div>
+      <h2 id="parent-title">자녀의 씨앗 색이<br>밝혀졌습니다 🌷</h2>
+      <p id="parent-desc">아이의 색을 알면, 고집이 아니라 강점이 보입니다.<br>이혜린 저자 × 쉐도우그램 기반 맞춤 양육 가이드.</p>
+    </div>
+
+    <div class="child-summary">
+      <div class="cs-top" id="parent-cs-top">
+        <div class="cs-icon" id="parent-icon"></div>
+        <div class="cs-info">
+          <h3 id="parent-name"></h3>
+          <p id="parent-type"></p>
+        </div>
+      </div>
+      <div class="cs-body">
+        <div class="cs-preview">
+          <div class="cp-label">✦ 아이의 빛 (무료 미리보기)</div>
+          <p id="parent-light-preview"></p>
+        </div>
+        <div class="cs-preview cs-blur">
+          <div class="cp-label">📋 대화법 · 그림자 신호 · 30일 미션</div>
+          <p>이 색의 아이에게 맞는 대화법 5가지, 그림자가 나타날 때 대응법, 부모-자녀 30일 실천 미션...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="unlock-box">
+      <div class="ub-icon">🔓</div>
+      <h3>전체 리포트 열기</h3>
+      <p>이 색의 자녀를 위한 완전한 양육 가이드.<br>이혜린 저자가 직접 쓴 이 색을 향한 한마디 포함.</p>
+      <div class="report-includes">
+        <div class="ri-item"><span class="ri-check">✓</span>이 색 자녀의 빛·그림자 완전 해석</div>
+        <div class="ri-item"><span class="ri-check">✓</span>✅ 이렇게 말하면 빛이 자란다 / ❌ 이러면 그림자 생긴다</div>
+        <div class="ri-item"><span class="ri-check">✓</span>그림자 신호 3가지 + 즉각 반응 가이드</div>
+        <div class="ri-item"><span class="ri-check">✓</span>부모-자녀 30일 함께 피어나기 미션</div>
+        <div class="ri-item"><span class="ri-check">✓</span>이혜린 저자의 이 색을 향한 한마디</div>
+      </div>
+    </div>
+
+    <button class="btn-report" onclick="showReportModal()">📄 리포트 받아보기</button>
+    <button class="btn-community" onclick="goScreen('s-community')">🌸 같은 색 부모 커뮤니티 →</button>
+  </div>
+</div>
+
+<!-- ⑥ 커뮤니티 -->
+<div id="s-community" class="screen">
+  <div class="comm-wrap">
+    <div class="sec-tag">COMMUNITY</div>
+    <h2 class="sec-title">같은 씨앗을 키우는<br>부모들의 꽃밭</h2>
+    <p class="sec-sub">혼자 키우지 않아도 됩니다. 같은 색 씨앗의 부모들이 모여있습니다.</p>
+
+    <div class="rooms-grid">
+      <div class="room-card" style="border-color:#F5F0E8"><div class="rc-icon">🌿</div><div class="rc-name" style="color:#F5F0E8">아이보리 방</div><div class="rc-q">"변화를 싫어하는 아이 어떻게?"</div></div>
+      <div class="room-card" style="border-color:#FFD700"><div class="rc-icon">✨</div><div class="rc-name" style="color:#FFD700">노랑 방</div><div class="rc-q">"시작만 하고 끝을 못내요..."</div></div>
+      <div class="room-card" style="border-color:#FF6B35"><div class="rc-icon">🎯</div><div class="rc-name" style="color:#FF6B35">주황 방</div><div class="rc-q">"충동적인데 에너지가 넘쳐요"</div></div>
+      <div class="room-card" style="border-color:#9B6FD0"><div class="rc-icon">🔭</div><div class="rc-name" style="color:#9B6FD0">보라 방</div><div class="rc-q">"혼자 있는 걸 너무 좋아해요"</div></div>
+      <div class="room-card" style="border-color:#d0d0d0"><div class="rc-icon">🔬</div><div class="rc-name" style="color:#E8E8E8">흰색 방</div><div class="rc-q">"감정 표현을 안 해서 걱정돼요"</div></div>
+      <div class="room-card" style="border-color:#FF85A1"><div class="rc-icon">🕊️</div><div class="rc-name" style="color:#FF85A1">핑크 방</div><div class="rc-q">"친구 눈치를 너무 봐요"</div></div>
+      <div class="room-card" style="border-color:#E8002D"><div class="rc-icon">⚡</div><div class="rc-name" style="color:#E8002D">빨강 방</div><div class="rc-q">"고집이 너무 세서 힘들어요"</div></div>
+      <div class="room-card" style="border-color:#555"><div class="rc-icon">🖤</div><div class="rc-name" style="color:#888">검정 방</div><div class="rc-q">"너무 조용하고 혼자만 있어요"</div></div>
+    </div>
+
+    <div class="comm-features">
+      <div class="cf-card"><div class="cf-icon">🎤</div><div class="cf-text"><h4>이혜린 저자 월 1회 라이브</h4><p>유형별 질문 수집 → 실시간 Q&A → 아카이브 제공</p></div></div>
+      <div class="cf-card"><div class="cf-icon">📅</div><div class="cf-text"><h4>이달의 꽃밭 미션</h4><p>부모-자녀 함께 하는 월별 공동 실천 미션</p></div></div>
+      <div class="cf-card"><div class="cf-icon">📚</div><div class="cf-text"><h4>리소스 라이브러리</h4><p>대화법 카드, 감정 활동지, 미래 일기 템플릿</p></div></div>
+      <div class="cf-card"><div class="cf-icon">🌷</div><div class="cf-text"><h4>청소년 또래 갤러리</h4><p>"나는 ~한 [색] 튤립이야" 선언 피드</p></div></div>
+    </div>
+
+    <div style="text-align:center;margin-top:40px;">
+      <button class="btn-next" onclick="startQuiz()">내 색 진단 먼저 하기 →</button>
+      <button class="btn-sec" onclick="goScreen('s-hero')">처음으로</button>
+    </div>
+  </div>
+</div>
+
+<!-- 링크 공유 모달 -->
+<div class="modal-overlay" id="share-modal">
+  <div class="modal-box">
+    <div class="modal-icon">🔗</div>
+    <h3>부모님께 링크 공유</h3>
+    <p>아래 링크를 복사해서<br>카카오톡, 문자 등으로 보내주세요.</p>
+    <div class="modal-share-url" id="share-url-text"></div>
+    <button class="btn-copy" onclick="copyUrl()">링크 복사하기</button>
+    <button class="btn-modal-close" onclick="closeModal()">닫기</button>
+  </div>
+</div>
+
+<!-- 리포트 모달 (시연용) -->
+<div class="modal-overlay" id="report-modal">
+  <div class="modal-box">
+    <div class="modal-icon">📋</div>
+    <h3>리포트 준비 중</h3>
+    <p>현재 베타 시연 버전입니다.<br>실제 서비스 오픈 시 이메일로 알려드릴게요.<br><br>이혜린 저자 × 쉐도우그램 기반<br>맞춤 양육 리포트가 곧 제공됩니다.</p>
+    <button class="btn-copy" style="margin-bottom:10px;" onclick="closeReportModal()">확인</button>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── 데이터 ──
+const TYPES = {
+  Si: {
+    name:'아이보리 튤립', typeName:'STEADY · 뿌리 튤립',
+    icon:'🌿', color:'#F5F0E8', bg:'linear-gradient(135deg,#3a3530,#1e1b18)',
+    light:'한결같음이 사람을 안심시킨다. 어제도 오늘도 같은 자리에 있는 존재. 꾸준함으로 신뢰를 쌓는다.',
+    shadow:'변하지 않는 것이 어느 순간 고집이 된다. 새로운 환경에서 극도로 불안해질 수 있어.',
+    declaration:'"나는 흔들리지 않는 것이 나의 힘이야. 그것이 나의 색이야." 🌿'
+  },
+  Ne: {
+    name:'노란 튤립', typeName:'SPARK · 빛 튤립',
+    icon:'✨', color:'#FFD700', bg:'linear-gradient(135deg,#3a3300,#1e1a00)',
+    light:'영감과 가능성을 먼저 본다. 주변을 환하게 만드는 에너지. 아이디어가 끝없이 샘솟는 사람.',
+    shadow:'시작은 많은데 끝이 없을 때가 있어. 너무 많은 빛이 스스로를 흐릿하게 만들기도 해.',
+    declaration:'"나는 가능성을 먼저 보는 빛이야. 그것이 나의 색이야." ✨'
+  },
+  Se: {
+    name:'주황 튤립', typeName:'PLAYER · 현장 튤립',
+    icon:'🎯', color:'#FF6B35', bg:'linear-gradient(135deg,#3a1a00,#1e0e00)',
+    light:'지금 이 순간에 집중하는 폭발적 실행력. 현장에서 가장 빛나는 사람. 적응력이 뛰어나.',
+    shadow:'지금만 있으면 방향을 잃을 수 있어. 충동적인 선택으로 나중에 후회할 때도 있어.',
+    declaration:'"나는 지금 이 순간에 가장 강한 꽃이야. 그것이 나의 색이야." 🎯'
+  },
+  Ni: {
+    name:'보라 튤립', typeName:'VISION · 별 튤립',
+    icon:'🔭', color:'#9B6FD0', bg:'linear-gradient(135deg,#1a0a30,#0d0618)',
+    light:'아직 오지 않은 것을 본다. 방향과 구조를 꿰뚫는 통찰. 큰 그림이 보이는 사람.',
+    shadow:'멀리만 보다가 옆에 있는 사람을 놓칠 때가 있어. 혼자만의 세계에 갇히기도 해.',
+    declaration:'"나는 아직 오지 않은 것을 보는 눈이야. 그것이 나의 색이야." 🔭'
+  },
+  Ti: {
+    name:'흰 튤립', typeName:'LOGIC · 결정 튤립',
+    icon:'🔬', color:'#E8E8E8', bg:'linear-gradient(135deg,#2a2a2a,#141414)',
+    light:'정확한 분석과 원칙. 흔들리지 않는 기준이 되는 사람. 논리로 사랑하는 방식.',
+    shadow:'순도가 너무 높으면 차갑게 보일 수 있어. 감정을 표현하는 게 낯설 때도 있어.',
+    declaration:'"나는 정확함이 나의 사랑 방식이야. 그것이 나의 색이야." 🔬'
+  },
+  Fe: {
+    name:'핑크 튤립', typeName:'HARMONY · 온기 튤립',
+    icon:'🕊️', color:'#FF85A1', bg:'linear-gradient(135deg,#3a1020,#1e080f)',
+    light:'꽃밭 전체의 온도를 올린다. 공감과 연결의 달인. 관계를 따뜻하게 만드는 사람.',
+    shadow:'모두를 따뜻하게 하려다 자신이 차가워질 때가 있어. 경계 없이 소진되기도 해.',
+    declaration:'"나는 관계의 온도를 올리는 꽃이야. 그것이 나의 색이야." 🕊️'
+  },
+  Te: {
+    name:'빨간 튤립', typeName:'LEADER · 바람 튤립',
+    icon:'⚡', color:'#E8002D', bg:'linear-gradient(135deg,#3a0008,#1e0005)',
+    light:'추진력과 결단력으로 방향을 만든다. 없으면 꽃밭이 흔들릴 만큼 중요한 존재.',
+    shadow:'빨강이 너무 강하면 다른 색을 지울 수 있어. 혼자 독주할 때 관계가 멀어지기도 해.',
+    declaration:'"나는 방향을 만드는 바람이야. 그것이 나의 색이야." ⚡'
+  },
+  Fi: {
+    name:'검은 튤립', typeName:'SOUL · 깊이 튤립',
+    icon:'🖤', color:'#aaa', bg:'linear-gradient(135deg,#1a1a1a,#050505)',
+    light:'아무도 가지지 못한 깊이와 진정성. 겉이 아닌 속에서 우러나오는 존재감. 세상이 오래 찾아온 희귀한 색.',
+    shadow:'너무 깊어지면 아무도 닿지 못해. 스스로의 내면에 갇힐 때도 있어.',
+    declaration:'"나는 세상이 찾아온 가장 희귀한 색이야. 그것이 나의 색이야." 🖤'
+  }
+};
+
+const QUESTIONS = [
+  { sit:'친구 관계', q:'새 친구를 사귈 때 나는 보통...', opts:[
+    {t:'예전에 잘 맞았던 친구 스타일과 비교해봐', f:'Si'},
+    {t:'와, 이 사람과 어떤 재미있는 걸 할 수 있을지 바로 상상돼', f:'Ne'},
+    {t:'일단 대화해보자! 느낌으로 알 수 있어', f:'Se'},
+    {t:'이 사람이 나한테 진짜 의미 있는 사람인지 먼저 느껴봐', f:'Fi'}
+  ]},
+  { sit:'학교 생활', q:'수업 시간에 모둠 활동을 할 때 나는...', opts:[
+    {t:'예전에 했던 방식 중 잘 된 걸 다시 쓰자고 제안해', f:'Si'},
+    {t:'새로운 아이디어가 막 떠올라서 다 말하고 싶어', f:'Ne'},
+    {t:'일단 역할 나누고 빨리 시작하자', f:'Se'},
+    {t:'모두가 공평하게 참여할 수 있는 분위기를 만들려고 해', f:'Fe'}
+  ]},
+  { sit:'자유 시간', q:'주말에 아무 계획이 없을 때 나는...', opts:[
+    {t:'평소에 즐기던 걸 다시 해 — 익숙한 게 편해', f:'Si'},
+    {t:'갑자기 새로운 거 해보고 싶다! 뭘 할까 아이디어 내봐', f:'Ne'},
+    {t:'나가서 뭔가 실제로 하고 싶어. 집에 있기 답답해', f:'Se'},
+    {t:'조용히 혼자만의 시간을 보내고 싶어', f:'Fi'}
+  ]},
+  { sit:'갈등 상황', q:'친구랑 의견이 달라서 다툼이 생겼을 때 나는...', opts:[
+    {t:'예전에 비슷한 상황이 어떻게 해결됐는지 생각해봐', f:'Si'},
+    {t:'다른 방식으로 해결할 수 있는 아이디어를 내봐', f:'Ne'},
+    {t:'바로 솔직하게 말해. 끝내는 게 나아', f:'Te'},
+    {t:'관계가 상하지 않게 분위기를 먼저 살펴봐', f:'Fe'}
+  ]},
+  { sit:'목표와 계획', q:'큰 시험이나 발표가 한 달 뒤에 있을 때 나는...', opts:[
+    {t:'지난번에 잘 됐던 방법대로 계획 세워', f:'Si'},
+    {t:'준비하다가 더 좋은 방법 떠오르면 바꿔도 됨', f:'Ne'},
+    {t:'일단 지금 당장 할 수 있는 거부터 해', f:'Se'},
+    {t:'전체 구조를 먼저 파악하고 방향을 잡아', f:'Ni'}
+  ]},
+  { sit:'감정 표현', q:'정말 힘든 일이 있을 때 나는...', opts:[
+    {t:'예전에 힘들었을 때 어떻게 버텼는지 떠올려봐', f:'Si'},
+    {t:'이 상황을 다르게 볼 수 있는 관점을 찾아봐', f:'Ne'},
+    {t:'몸으로 뭔가 하면서 풀어 — 운동이나 산책', f:'Se'},
+    {t:'혼자 내 감정이 뭔지 충분히 느껴봐', f:'Fi'}
+  ]},
+  { sit:'친구 사이', q:'친구가 고민을 털어놨을 때 나는...', opts:[
+    {t:'비슷한 상황에서 내가 어떻게 했는지 이야기해줘', f:'Si'},
+    {t:'새로운 해결책을 같이 찾아봐', f:'Ne'},
+    {t:'"그래서 어떻게 할 거야? 뭐든 같이 해줄게"', f:'Se'},
+    {t:'그냥 옆에 있어줘. 말 없이도 괜찮아', f:'Fe'}
+  ]},
+  { sit:'배움과 공부', q:'새로운 것을 배울 때 나는...', opts:[
+    {t:'기초부터 차근차근 — 순서대로 배우는 게 편해', f:'Si'},
+    {t:'이게 다른 것과 어떻게 연결되는지 먼저 궁금해', f:'Ne'},
+    {t:'일단 해보면서 배워 — 이론보다 실전', f:'Se'},
+    {t:'이게 왜 중요한지, 어디에 쓰이는지 먼저 알고 싶어', f:'Ni'}
+  ]},
+  { sit:'집단 속에서', q:'처음 가는 모임에서 나는...', opts:[
+    {t:'아는 사람 옆에 있거나, 익숙해질 때까지 조용히 있어', f:'Si'},
+    {t:'이 사람들과 무슨 재미있는 대화를 할 수 있을지 기대돼', f:'Ne'},
+    {t:'적극적으로 말 걸고 분위기에 맞춰서 어울려', f:'Se'},
+    {t:'전체 분위기를 먼저 파악하고 나서 행동해', f:'Ni'}
+  ]},
+  { sit:'결정하기', q:'중요한 선택을 해야 할 때 나는...', opts:[
+    {t:'예전에 비슷한 선택을 했을 때 어땠는지 기억해봐', f:'Si'},
+    {t:'다양한 가능성을 다 펼쳐놓고 생각해봐', f:'Ne'},
+    {t:'장단점 따지기보다 빠르게 결정하는 편이야', f:'Te'},
+    {t:'결국 내 마음이 원하는 게 뭔지가 제일 중요해', f:'Fi'}
+  ]},
+  { sit:'창의와 표현', q:'뭔가를 만들거나 표현할 때 나는...', opts:[
+    {t:'잘 됐던 방식을 다시 써 — 검증된 게 안전해', f:'Si'},
+    {t:'새로운 아이디어를 계속 추가하고 싶어서 끝내기 어려워', f:'Ne'},
+    {t:'완벽하지 않아도 일단 완성하는 게 먼저야', f:'Se'},
+    {t:'내 안의 진심이 담겨있지 않으면 완성해도 마음이 안 차', f:'Fi'}
+  ]},
+  { sit:'나의 강점', q:'친구들이 나를 도움 요청할 때는 주로...', opts:[
+    {t:'내가 경험해봤거나 잘 아는 것에 대해 물어볼 때', f:'Si'},
+    {t:'좋은 아이디어나 새로운 관점이 필요할 때', f:'Ne'},
+    {t:'뭔가 실제로 해야 하는데 빠르게 처리해야 할 때', f:'Se'},
+    {t:'진짜 고민이 있어서 깊이 이야기하고 싶을 때', f:'Fi'}
+  ]}
+];
+
+// ── 상태 ──
+let current = 0;
+let scores = {Si:0,Ne:0,Se:0,Ni:0,Ti:0,Fe:0,Te:0,Fi:0};
+let answers = new Array(QUESTIONS.length).fill(null);
+let resultType = null;
+
+// ── 화면 전환 ──
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── 진단 시작 ──
+function startQuiz() {
+  current = 0;
+  scores = {Si:0,Ne:0,Se:0,Ni:0,Ti:0,Fe:0,Te:0,Fi:0};
+  answers = new Array(QUESTIONS.length).fill(null);
+  renderQ();
+  goScreen('s-quiz');
+}
+
+function renderQ() {
+  const q = QUESTIONS[current];
+  document.getElementById('q-situation').textContent = '📍 ' + q.sit;
+  document.getElementById('q-text').textContent = q.q;
+  const pct = ((current+1)/QUESTIONS.length*100).toFixed(0);
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-label').textContent = (current+1)+' / '+QUESTIONS.length;
+
+  const container = document.getElementById('q-options');
+  container.innerHTML = '';
+  q.opts.forEach((opt,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'q-opt' + (answers[current]===i?' selected':'');
+    btn.innerHTML = `<span class="opt-circle">${answers[current]===i?'':''}​</span>${opt.t}`;
+    btn.onclick = ()=>selectOpt(i);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('btn-prev').style.visibility = current===0?'hidden':'visible';
+  const nextBtn = document.getElementById('btn-next-q');
+  nextBtn.textContent = current===QUESTIONS.length-1?'결과 보기 →':'다음 →';
+  nextBtn.className = 'btn-next-q' + (answers[current]!==null?' ready':'');
+}
+
+function selectOpt(i) {
+  answers[current] = i;
+  document.querySelectorAll('.q-opt').forEach((b,idx)=>{
+    b.className = 'q-opt'+(idx===i?' selected':'');
+    b.querySelector('.opt-circle').innerHTML = idx===i?'✓':'';
+  });
+  document.getElementById('btn-next-q').className = 'btn-next-q ready';
+}
+
+function nextQ() {
+  if(answers[current]===null) return;
+  const func = QUESTIONS[current].opts[answers[current]].f;
+  scores[func]++;
+  if(current<QUESTIONS.length-1){
+    current++;
+    renderQ();
+  } else {
+    showResult();
+  }
+}
+
+function prevQ() {
+  if(current>0){ current--; renderQ(); }
+}
+
+// ── 결과 ──
+function showResult() {
+  const top = Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+  resultType = top;
+  const t = TYPES[top];
+
+  // 카드 스타일
+  document.getElementById('result-top').style.background = t.bg;
+  document.getElementById('result-icon').textContent = t.icon;
+  document.getElementById('result-name').textContent = t.name;
+  document.getElementById('result-name').style.color = t.color;
+  document.getElementById('result-type-name').textContent = t.typeName;
+  document.getElementById('result-light').textContent = t.light;
+  document.getElementById('result-shadow').textContent = t.shadow;
+  const decl = document.getElementById('result-declaration');
+  decl.textContent = t.declaration;
+  decl.style.borderColor = t.color;
+
+  // 부모 뷰도 미리 세팅
+  document.getElementById('parent-icon').textContent = t.icon;
+  document.getElementById('parent-name').textContent = t.name;
+  document.getElementById('parent-type').textContent = t.typeName;
+  document.getElementById('parent-light-preview').textContent = t.light;
+  document.getElementById('parent-cs-top').style.background = t.bg;
+  document.getElementById('parent-title').textContent = '자녀의 씨앗 색이\n밝혀졌습니다 '+t.icon;
+
+  goScreen('s-result');
+}
+
+// ── 공유 ──
+function shareKakao() {
+  const t = TYPES[resultType];
+  // 실제 카카오 SDK 없이 시연용 — 링크 공유 모달로 대체
+  const msg = `나는 ${t.name}이야! ${t.icon}\n"${t.declaration}"\n\n튤립그램에서 내 색을 찾아봐 → ${window.location.href}?type=${resultType}`;
+  if(navigator.share){
+    navigator.share({title:'튤립그램 — 내 색은 '+t.name, text:msg, url:window.location.href+'?type='+resultType})
+      .catch(()=>showShareModal());
+  } else {
+    showShareModal();
+  }
+}
+
+function shareLink() { showShareModal(); }
+
+function showShareModal() {
+  const t = TYPES[resultType];
+  const url = window.location.href.split('?')[0]+'?type='+resultType+'&from=student';
+  document.getElementById('share-url-text').textContent = url;
+  document.getElementById('share-modal').classList.add('open');
+}
+
+function copyUrl() {
+  const url = document.getElementById('share-url-text').textContent;
+  navigator.clipboard.writeText(url).then(()=>{
+    showToast('링크가 복사됐어! 부모님께 보내봐 🌷');
+    closeModal();
+  }).catch(()=>{
+    showToast('복사 완료!');
+    closeModal();
+  });
+}
+
+function closeModal() { document.getElementById('share-modal').classList.remove('open'); }
+
+function showReportModal() { document.getElementById('report-modal').classList.add('open'); }
+function closeReportModal() { document.getElementById('report-modal').classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// ── URL 파라미터로 부모 뷰 자동 진입 ──
+window.addEventListener('DOMContentLoaded', ()=>{
+  const params = new URLSearchParams(window.location.search);
+  const type = params.get('type');
+  const from = params.get('from');
+  if(type && TYPES[type]){
+    resultType = type;
+    const t = TYPES[type];
+    document.getElementById('parent-icon').textContent = t.icon;
+    document.getElementById('parent-name').textContent = t.name;
+    document.getElementById('parent-type').textContent = t.typeName;
+    document.getElementById('parent-light-preview').textContent = t.light;
+    document.getElementById('parent-cs-top').style.background = t.bg;
+    if(from==='student'){
+      goScreen('s-parent');
+    }
+  }
+});
+</script>
+</body>
+</html>
